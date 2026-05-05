@@ -1,104 +1,121 @@
-# Oasis Online Examination System
+# 🎓 Oasis Online Examination System
 
-A production-ready, secure, and responsive web-based examination portal built with Java Jakarta EE 10.
+A production-grade, secure, and highly responsive web-based examination portal built with **Java Jakarta EE 10**. Designed for robustness, security, and a premium user experience.
 
-## 🚀 Features
+---
 
-- **Secure Authentication**: BCrypt password hashing and 15-minute account lockout after 3 failed attempts.
-- **Dynamic Examination**: Shuffled MCQs, question navigator with status tracking (Answered/Flagged/Unanswered).
-- **Real-time Persistence**: Every answer and flag is saved to the server via AJAX, preventing data loss on refresh.
-- **Advanced Timer**: Synchronized server-client countdown with visual warnings and auto-submission on expiry.
-- **Premium UI**: Glassmorphism design system, responsive Flex/Grid layouts, and smooth animations.
-- **Security First**: CSRF protection on all POST requests, Cache-Control to prevent back-button access, and XSS prevention.
+## 🚀 Key Features
+
+### 🔐 Security & Authentication
+- **Multi-Layered Security**: Role-based access control (RBAC) enforced via `SecurityFilter`.
+- **CSRF Protection**: All state-changing operations (POST/AJAX) require a valid CSRF token.
+- **Account Lockout**: Automated 15-minute lockout after 3 consecutive failed login attempts.
+- **Cache Control**: Prevents back-button access to sensitive pages (Exam/Profile) after logout.
+- **Password Hashing**: Industry-standard **BCrypt** (jBCrypt 0.4) for secure credential storage.
+
+### ✍️ Advanced Examination Engine
+- **Synchronized Timer**: Server-client synchronized countdown with visual warnings (Warning at 5m, Critical at 1m).
+- **Auto-Submission**: Automated exam closure and scoring when the timer expires.
+- **Real-time Persistence**: Answer selections and "Flag for Review" statuses are persisted via AJAX to prevent data loss.
+- **Smart Navigator**: A visual question grid showing Answered, Flagged, and Unvisited states.
+
+### 💎 Premium User Experience
+- **Glassmorphism UI**: Modern aesthetic using depth, translucency, and vibrant gradients.
+- **Responsive Design**: Fully adaptive layouts using modern CSS Flexbox and Grid.
+- **Instant Feedback**: Smooth transitions and AJAX-based interactions for a "Single Page App" feel.
+
+---
 
 ## 🛠 Tech Stack
 
-- **Backend**: Java 17, Jakarta EE 10 (Servlets, JSP), JSTL 3.0
-- **Security**: jBCrypt 0.4
-- **JSON**: Jackson Databind
-- **Frontend**: Vanilla JS (ES6+), Modern CSS (Flexbox/Grid)
-- **Testing**: JUnit 5
+- **Backend**: Java 17, Jakarta EE 10 (Servlets 6.0, JSP 3.1)
+- **Frontend**: Vanilla ES6+ JavaScript, CSS3 (Custom Variables)
+- **JSON Engine**: Jackson Databind 2.15
+- **Build System**: Apache Maven 3.8+
+- **Database**: In-Memory Thread-Safe DAO Architecture (Simulation)
+
+---
+
+## 📁 Project Structure
+
+```text
+Task4/
+├── src/main/java/com/exam/
+│   ├── controller/      # Servlet layer (Auth, Exam, Profile, Results)
+│   ├── dao/             # Data Access Object (InMemory Database)
+│   ├── model/           # POJOs & Data Transfer Objects
+│   ├── service/         # Business Logic (Scoring, Security checks)
+│   ├── util/            # Helpers (BCrypt, Security Filters)
+│   └── exception/       # Custom Exception Handling
+├── src/main/webapp/
+│   ├── WEB-INF/views/   # Protected JSP pages
+│   ├── static/          # CSS, JS, and Assets
+│   └── index.jsp        # Entry point
+└── pom.xml              # Maven dependencies & plugins
+```
+
+---
 
 ## 📋 Setup & Execution
 
 ### Prerequisites
-- JDK 17 or higher
-- Apache Maven 3.8+
-- Jakarta EE 10 compatible server (e.g., Apache Tomcat 10.1+, Glassfish 7+, Payara 6+)
+- **JDK 17**
+- **Apache Maven 3.8+**
 
-### Build
+### 1. Build the Project
 ```bash
 mvn clean package
 ```
-This generates `exam-system.war` in the `target` directory.
 
-### Run
-#### Option 1: Using Maven (Quick Start)
-Run the following command to start the application directly on port **8081**:
+### 2. Run with Maven (Recommended)
+This starts a Jetty 12 server on port **8081**:
 ```bash
 mvn jetty:run
 ```
-Access the application at `http://localhost:8081/exam-system/`.
+Access the portal at: **[http://localhost:8081/exam-system/](http://localhost:8081/exam-system/)**
 
-#### Option 2: Using a Standalone Server
-1. Deploy the `exam-system.war` to your application server (e.g., Tomcat 10.1+).
-2. Configure your server to use port **8081**.
-3. Access the application at `http://localhost:8081/exam-system/`.
+### 3. Demo Credentials
+| Role | ID | Password |
+| :--- | :--- | :--- |
+| **Student** | `stu01` | `Test@1234` |
+| **Student** | `stu02` | `Test@5678` |
 
-### Demo Credentials
-- **Student 1**: ID: `stu01` | Password: `Test@1234`
-- **Student 2**: ID: `stu02` | Password: `Test@5678`
+---
 
-## 📊 ER Diagram (Conceptual)
+## 🧪 Verification & Testing
 
-```mermaid
-erDiagram
-    USER ||--o{ EXAM_SESSION : starts
-    EXAM_SESSION ||--o{ EXAM_RESULT : generates
-    EXAM_SESSION }|..|{ QUESTION : contains
-    
-    USER {
-        string id PK
-        string name
-        string email
-        string phone
-        string passwordHash
-        string role
-    }
-    
-    QUESTION {
-        int id PK
-        string text
-        list options
-        int correctIndex
-        int marks
-    }
-    
-    EXAM_SESSION {
-        string userId FK
-        datetime startTime
-        map answers
-        set flaggedQuestions
-        boolean submitted
-    }
-    
-    EXAM_RESULT {
-        string userId FK
-        int score
-        int totalMarks
-        datetime submissionTime
-    }
-```
-
-## 🧪 Verification
-
-Run the automated tests:
+### Automated Tests
+Run the JUnit 5 test suite covering Auth and Exam logic:
 ```bash
 mvn test
 ```
 
-Manual verification points:
-- Account lockout after 3 failed logins.
-- Real-time question status updates in the navigator.
-- Auto-submission when the timer hits zero.
-- Redirect to login when trying to access `/profile` without session.
+### Manual Verification Checklist
+- [ ] **Lockout**: Try 3 wrong passwords for `stu01`. Account should lock for 15 mins.
+- [ ] **Timer**: Start an exam and wait. Check for auto-submit at 00:00.
+- [ ] **CSRF**: Attempt a POST request without the `csrfToken` parameter; it should return 403 Forbidden.
+- [ ] **Responsive**: Open the exam on a mobile-sized browser window.
+
+---
+
+## 📊 System Architecture
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant Browser
+    participant SecurityFilter
+    participant Servlet
+    participant ExamService
+    participant InMemoryDB
+
+    User->>Browser: Enters Credentials
+    Browser->>SecurityFilter: POST /login (with CSRF)
+    SecurityFilter->>Servlet: Validated
+    Servlet->>ExamService: Authenticate
+    ExamService->>InMemoryDB: Check User & Lockout
+    InMemoryDB-->>User: Session Started
+```
+
+---
+*Created for Oasis InfoByte - Java Development Internship Task 4.*
